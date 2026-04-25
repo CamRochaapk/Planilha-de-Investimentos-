@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>CDB Evolution | Simulador com Taxa Anual</title>
+
+<!-- Google Fonts + Font Awesome para ícones -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: linear-gradient(145deg, #0a0c12 0%, #0f111a 100%);
+    font-family: 'Inter', sans-serif;
+    color: #eef2ff;
+    padding: 2rem 1.5rem;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1350px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .hero-section {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(77, 166, 255, 0.15);
+    backdrop-filter: blur(4px);
+    padding: 0.3rem 1rem;
+    border-radius: 60px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: #7abfff;
+    border: 0.5px solid rgba(77, 166, 255, 0.3);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-size: 2.6rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #9bc5ff 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+
+  .subhead {
+    font-size: 0.95rem;
+    color: #9aa4bf;
+    max-width: 550px;
+    margin: 0 auto;
+  }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 1.8rem;
+    margin-bottom: 2rem;
+  }
+
+  .glass-card {
+    background: rgba(18, 22, 32, 0.75);
+    backdrop-filter: blur(12px);
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.4);
+    transition: all 0.2s ease;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 1.4rem 1.8rem 0.2rem 1.8rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: -0.2px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    margin-bottom: 0.5rem;
+  }
+
+  .card-header i {
+    color: #4da6ff;
+    font-size: 1.3rem;
+  }
+
+  .input-group {
+    padding: 0.8rem 1.8rem 1.2rem 1.8rem;
+  }
+
+  .input-field {
+    margin-bottom: 1.4rem;
+  }
+
+  .input-field label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #b9c4e6;
+    margin-bottom: 0.6rem;
+  }
+
+  .input-field label i {
+    font-size: 0.85rem;
+    color: #5f8fd9;
+  }
+
+  .input-field input {
+    width: 100%;
+    background: #0f121c;
+    border: 1.2px solid #262e3f;
+    padding: 0.9rem 1rem;
+    border-radius: 20px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #ffffff;
+    font-family: 'Inter', monospace;
+    transition: all 0.2s;
+  }
+
+  .input-field input:focus {
+    outline: none;
+    border-color: #4da6ff;
+    box-shadow: 0 0 0 3px rgba(77, 166, 255, 0.2);
+    background: #0b0e16;
+  }
+
+  .input-hint {
+    font-size: 0.7rem;
+    color: #6f7c9e;
+    margin-top: 0.3rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .btn-calc {
+    width: 100%;
+    background: linear-gradient(95deg, #2b7fff, #1b5acf);
+    border: none;
+    padding: 1rem;
+    border-radius: 28px;
+    font-weight: 700;
+    font-size: 1rem;
+    color: white;
+    font-family: 'Inter', sans-serif;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 5px 12px rgba(0, 80, 200, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .btn-calc:hover {
+    background: linear-gradient(95deg, #3d8aff, #2a6bdf);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 22px -10px rgba(77, 166, 255, 0.4);
+  }
+
+  .btn-calc:active {
+    transform: translateY(1px);
+  }
+
+  .chart-container {
+    padding: 1rem 1.5rem 1.8rem 1.5rem;
+  }
+
+  canvas {
+    max-height: 320px;
+    width: 100%;
+  }
+
+  .table-wrapper {
+    background: rgba(12, 15, 24, 0.7);
+    backdrop-filter: blur(8px);
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    overflow-x: auto;
+    margin-top: 1rem;
+    padding: 0.2rem 0;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    margin: 0 0 1rem 0.5rem;
+    font-size: 1.1rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+
+  th {
+    text-align: center;
+    padding: 1rem 0.5rem;
+    background: rgba(30, 36, 48, 0.6);
+    font-weight: 600;
+    color: #ccd9ff;
+    font-size: 0.75rem;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(77, 166, 255, 0.2);
+  }
+
+  td {
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    color: #e2e9ff;
+    font-family: 'Inter', monospace;
+    font-weight: 500;
+  }
+
+  tr:hover td {
+    background: rgba(77, 166, 255, 0.05);
+  }
+
+  .support-box {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2rem;
+  }
+
+  .support-link {
+    background: rgba(0, 200, 83, 0.1);
+    backdrop-filter: blur(8px);
+    padding: 0.7rem 1.6rem;
+    border-radius: 60px;
+    border: 1px solid rgba(0, 200, 83, 0.25);
+    text-decoration: none;
+    color: #b0ffd0;
+    font-weight: 500;
+    font-size: 0.85rem;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .support-link:hover {
+    background: rgba(0, 200, 83, 0.25);
+    color: white;
+    border-color: #00c853;
+    transform: scale(1.02);
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #5f6e8c;
+    margin-top: 2.2rem;
+    letter-spacing: 0.3px;
+  }
+
+  @media (max-width: 880px) {
+    body {
+      padding: 1.2rem;
+    }
+    .dashboard-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    h1 {
+      font-size: 2rem;
+    }
+  }
+
+  .money-value {
+    font-weight: 600;
+    color: #d6e6ff;
+  }
+
+  .highlight {
+    color: #7abfff;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  
+  <div class="hero-section">
+    <div class="badge">
+      <i class="fas fa-chart-line" style="font-size: 0.7rem;"></i> CDB · TAXA ANUAL · APORTES RECORRENTES
+    </div>
+    <h1>Simulador CDB <span style="font-weight: 400;">|</span> Evolution</h1>
+    <div class="subhead">Informe a taxa anual (ex: 13,5% a.a.) e o aporte mensal. Projeção com juros compostos mensalizados.</div>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- Painel de controle com taxa anual -->
+    <div class="glass-card">
+      <div class="card-header">
+        <i class="fas fa-sliders-h"></i>
+        <span>Parâmetros da simulação</span>
+      </div>
+      <div class="input-group">
+        <div class="input-field">
+          <label><i class="fas fa-coins"></i> Capital inicial</label>
+          <input type="number" id="capital" value="29500" step="1000">
+        </div>
+        <div class="input-field">
+          <label><i class="fas fa-calendar-plus"></i> Aporte mensal</label>
+          <input type="number" id="aporte" value="2000" step="100">
+          <div class="input-hint"><i class="fas fa-info-circle"></i> Valor que você adiciona todo mês</div>
+        </div>
+        <div class="input-field">
+          <label><i class="fas fa-percent"></i> Taxa anual (% a.a.)</label>
+          <input type="number" id="taxaAnual" value="13.5" step="0.5">
+          <div class="input-hint"><i class="fas fa-chart-line"></i> Ex: 13,5% ao ano → convertida para mensal (juros compostos)</div>
+        </div>
+        <div class="input-field">
+          <label><i class="fas fa-clock"></i> Período (meses)</label>
+          <input type="number" id="meses" value="60" step="6">
+        </div>
+        <button class="btn-calc" onclick="calcularInvestimento()">
+          <i class="fas fa-chart-simple"></i> ATUALIZAR PROJEÇÃO
+        </button>
+      </div>
+    </div>
+
+    <!-- Gráfico evolução -->
+    <div class="glass-card">
+      <div class="card-header">
+        <i class="fas fa-chart-line"></i>
+        <span>Evolução patrimonial</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="graficoPatrimonio" width="400" height="280" style="max-height: 280px;"></canvas>
+      </div>
+      <div style="padding: 0 1.5rem 1.2rem 1.5rem; font-size: 0.7rem; text-align: center; opacity: 0.7;">
+        <i class="fas fa-chart-area"></i> Curva com base na taxa anual convertida para mensal + aportes
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela detalhada -->
+  <div class="section-title">
+    <i class="fas fa-table-list" style="color:#4da6ff;"></i> 
+    <span>Detalhamento mês a mês · valores em R$</span>
+  </div>
+  <div class="table-wrapper">
+    <table id="tabelaMensal">
+      <thead>
+        <tr>
+          <th>Mês</th>
+          <th>Saldo Inicial (R$)</th>
+          <th>Juros (R$)</th>
+          <th>Aporte (R$)</th>
+          <th>Saldo Final (R$)</th>
+        </tr>
+      </thead>
+      <tbody id="tabelaBody">
+        <!-- Preenchido via JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <div class="support-box">
+    <a class="support-link" href="https://mpago.la/14Ts7oX" target="_blank">
+      <i class="fas fa-heart" style="color: #ff7b72;"></i> Apoiar Desenvolvedor
+      <i class="fas fa-external-link-alt" style="font-size: 0.7rem;"></i>
+    </a>
+  </div>
+  <div class="footer-note">
+    <i class="fas fa-chart-line"></i> Simulação com juros compostos. Taxa anual convertida para mensal: (1 + taxa_anual)^(1/12) - 1. Valores ilustrativos.
+  </div>
+</div>
+
+<script>
+  let chartInstance = null;
+
+  // Converte taxa anual para taxa mensal equivalente (juros compostos)
+  function taxaAnualParaMensal(taxaAnualPercentual) {
+    if (taxaAnualPercentual <= -100) return 0;
+    const fatorAnual = 1 + (taxaAnualPercentual / 100);
+    // taxa mensal = fatorAnual^(1/12) - 1
+    const fatorMensal = Math.pow(fatorAnual, 1/12);
+    const taxaMensalDecimal = fatorMensal - 1;
+    // Retorna em decimal (ex: 0.0106 para 13.5% a.a.)
+    return taxaMensalDecimal;
+  }
+
+  function formatMoneyBR(value) {
+    return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function calcularInvestimento() {
+    // Captura inputs
+    let capitalInicial = parseFloat(document.getElementById('capital').value);
+    let aporteMensal = parseFloat(document.getElementById('aporte').value);
+    let taxaAnualPercentual = parseFloat(document.getElementById('taxaAnual').value);
+    let mesesTotal = parseInt(document.getElementById('meses').value, 10);
+
+    // Validações
+    if (isNaN(capitalInicial)) capitalInicial = 0;
+    if (isNaN(aporteMensal)) aporteMensal = 0;
+    if (isNaN(taxaAnualPercentual)) taxaAnualPercentual = 0;
+    if (isNaN(mesesTotal) || mesesTotal < 1) mesesTotal = 1;
+
+    // Converte taxa anual para mensal (composta)
+    let taxaMensalDecimal = taxaAnualParaMensal(taxaAnualPercentual);
+    // Segurança: se taxa muito pequena ou negativa extrema, evitar valores inconsistentes
+    if (taxaMensalDecimal < -0.99) taxaMensalDecimal = 0;
+
+    let saldoAtual = capitalInicial;
+    const labels = [];
+    const dadosPatrimonio = [];
+    const tabelaBody = document.getElementById('tabelaBody');
+    tabelaBody.innerHTML = '';
+
+    // Acumuladores para exibir resumo (opcional, mas elegante)
+    let totalJurosAcumulado = 0;
+    let totalAportesAcumulado = 0;
+
+    for (let mes = 1; mes <= mesesTotal; mes++) {
+      const jurosDoMes = saldoAtual * taxaMensalDecimal;
+      const novoSaldo = saldoAtual + jurosDoMes + aporteMensal;
+
+      totalJurosAcumulado += jurosDoMes;
+      totalAportesAcumulado += aporteMensal;
+
+      // Inserir linha na tabela
+      const row = tabelaBody.insertRow();
+      
+      row.insertCell(0).textContent = mes;
+      
+      const cellSaldoIni = row.insertCell(1);
+      cellSaldoIni.textContent = `R$ ${saldoAtual.toFixed(2)}`;
+      cellSaldoIni.className = 'money-value';
+      
+      const cellJuros = row.insertCell(2);
+      cellJuros.textContent = `R$ ${jurosDoMes.toFixed(2)}`;
+      cellJuros.style.color = '#a5d6ff';
+      
+      const cellAporte = row.insertCell(3);
+      cellAporte.textContent = `R$ ${aporteMensal.toFixed(2)}`;
+      
+      const cellSaldoFin = row.insertCell(4);
+      cellSaldoFin.textContent = `R$ ${novoSaldo.toFixed(2)}`;
+      cellSaldoFin.style.fontWeight = '600';
+      cellSaldoFin.style.color = '#c0e0ff';
+      
+      // Guarda dados gráfico
+      labels.push(mes);
+      dadosPatrimonio.push(novoSaldo);
+      
+      // Atualiza saldo para próximo mês
+      saldoAtual = novoSaldo;
+    }
+
+    // Atualizar gráfico
+    atualizarGraficoPremium(labels, dadosPatrimonio, taxaAnualPercentual);
+    
+    // Exibir um pequeno insight extra (opcional) - podemos inserir um tooltip ou resumo sutil no card do gráfico
+    const taxaMensalExibicao = (taxaMensalDecimal * 100).toFixed(4);
+    const insightElement = document.querySelector('.chart-container + div');
+    if (insightElement && !insightElement.querySelector('.taxa-info')) {
+      // já existe algo? apenas garantimos que não duplica
+      const existing = insightElement.querySelector('.taxa-info');
+      if (existing) existing.remove();
+      const infoSpan = document.createElement('div');
+      infoSpan.className = 'taxa-info';
+      infoSpan.style.cssText = 'font-size: 0.7rem; margin-top: 8px; background: rgba(0,0,0,0.3); border-radius: 20px; padding: 4px 8px; text-align: center;';
+      infoSpan.innerHTML = `<i class="fas fa-chart-simple"></i> Taxa anual: ${taxaAnualPercentual.toFixed(2)}% a.a. → equivalente mensal: ${taxaMensalExibicao}% ao mês (juros compostos)`;
+      insightElement.appendChild(infoSpan);
+    } else if (insightElement) {
+      const existing = insightElement.querySelector('.taxa-info');
+      if (existing) {
+        existing.innerHTML = `<i class="fas fa-chart-simple"></i> Taxa anual: ${taxaAnualPercentual.toFixed(2)}% a.a. → equivalente mensal: ${taxaMensalExibicao}% ao mês (juros compostos)`;
+      }
+    }
+  }
+
+  function atualizarGraficoPremium(labels, valores, taxaAnualPercentual) {
+    const ctx = document.getElementById('graficoPatrimonio').getContext('2d');
+    
+    if (chartInstance) {
+      chartInstance.destroy();
+    }
+    
+    chartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: `Patrimônio acumulado (R$) · Taxa anual: ${taxaAnualPercentual.toFixed(2)}% a.a.`,
+          data: valores,
+          borderColor: '#4da6ff',
+          backgroundColor: 'rgba(77, 166, 255, 0.06)',
+          borderWidth: 3,
+          pointRadius: 2.2,
+          pointHoverRadius: 5,
+          pointBackgroundColor: '#7ab7ff',
+          pointBorderColor: '#0f1a2e',
+          pointBorderWidth: 1,
+          tension: 0.2,
+          fill: true,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          tooltip: {
+            mode: 'index',
+            intersect: false,
+            backgroundColor: '#0c1120ee',
+            titleColor: '#eef2ff',
+            bodyColor: '#bdd4ff',
+            borderColor: '#2c3e66',
+            borderWidth: 1,
+            callbacks: {
+              label: function(context) {
+                let valor = context.raw;
+                return ` Saldo: R$ ${valor.toFixed(2)}`;
+              }
+            }
+          },
+          legend: {
+            labels: {
+              color: '#cddcff',
+              font: { size: 10, family: 'Inter', weight: '500' },
+              boxWidth: 12,
+              usePointStyle: true
+            },
+            position: 'top',
+            align: 'end'
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(120, 140, 180, 0.1)', borderDash: [4] },
+            ticks: { color: '#9aabcf', stepSize: Math.ceil(labels.length / 8), maxRotation: 45, autoSkip: true },
+            title: { display: true, text: 'Meses', color: '#8f9fcb', font: { size: 10 } }
+          },
+          y: {
+            grid: { color: 'rgba(80, 110, 160, 0.12)' },
+            ticks: { 
+              color: '#cddefa', 
+              callback: function(val) {
+                return 'R$ ' + val.toLocaleString('pt-BR');
+              }
+            },
+            title: { display: true, text: 'Saldo (R$)', color: '#8f9fcb', font: { size: 10 } }
+          }
+        },
+        elements: {
+          line: { borderJoin: 'round' }
+        },
+        interaction: { mode: 'nearest', axis: 'x', intersect: false }
+      }
+    });
+  }
+
+  // Inicialização
+  window.addEventListener('DOMContentLoaded', () => {
+    calcularInvestimento();
+  });
+
+  // Enter para recalcular
+  const inputs = document.querySelectorAll('input');
+  inputs.forEach(input => {
+    input.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        calcularInvestimento();
+      }
+    });
+  });
+</script>
+</body>
+</html>
